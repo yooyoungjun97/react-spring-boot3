@@ -8,6 +8,8 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
+import com.packt.cardatabase.domain.AppUser;
+import com.packt.cardatabase.domain.AppUserRepository;
 import com.packt.cardatabase.domain.Car;
 import com.packt.cardatabase.domain.CarRepository;
 import com.packt.cardatabase.domain.Owner;
@@ -21,11 +23,13 @@ public class CardatabaseApplication implements CommandLineRunner{
 	
 	private final CarRepository repository;
 	private final OwnerRepository orepository;
+	private final AppUserRepository urepository;
 	
 	public CardatabaseApplication(CarRepository repository,
-								  OwnerRepository orepository) {
+								  OwnerRepository orepository, AppUserRepository urepository) {
 		this.repository = repository;
 		this.orepository = orepository;
+		this.urepository = urepository;
 	}
 	
 	public static void main(String[] args) {
@@ -34,22 +38,35 @@ public class CardatabaseApplication implements CommandLineRunner{
 	
 	@Override
 	public void run(String... args)throws Exception{
-		//소유자 객체를 추가하고 데이터베잇에 저장
-		Owner owner1 = new Owner("John", "Johnson");
-		Owner owner2 = new Owner("Mary", "Robinson");
-		orepository.saveAll(Arrays.asList(owner1,owner2));
-		
-		repository.save(new Car("Ford", "Mustang", "Red",
-				"ADF-1121", 2023, 59000, owner1));
-		repository.save(new Car("Nissan", "Leaf", "White",
-				"SSJ-3002", 2020, 29000, owner2));
-		repository.save(new Car("Toyota", "Prius", "Silver",
-				"KKO-0212", 2022, 39000, owner2));
+		// 빈 데이터베이스에서만 샘플 소유자와 자동차를 추가
+		if (orepository.count() == 0 && repository.count() == 0) {
+			Owner owner1 = new Owner("John", "Johnson");
+			Owner owner2 = new Owner("Mary", "Robinson");
+			orepository.saveAll(Arrays.asList(owner1, owner2));
+			
+			repository.save(new Car("Ford", "Mustang", "Red",
+					"ADF-1121", 2023, 59000, owner1));
+			repository.save(new Car("Nissan", "Leaf", "White",
+					"SSJ-3002", 2020, 29000, owner2));
+			repository.save(new Car("Toyota", "Prius", "Silver",
+					"KKO-0212", 2022, 39000, owner2));
+		}
 		
 		// 모든 자동차를 검색하여 console에 로그를 출력
 		for(Car car : repository.findAll()) {
 			logger.info("brand : {}, model : {}",
 			car.getBrand(), car.getModel());
+		}
+		// 사용자명 : user, 비밀번호 : user
+		if (urepository.findByUsername("user").isEmpty()) {
+			urepository.save(new AppUser("user",
+					"$2a$10$NVM0n8ElaRgg7zW01CxUdei7vWoPg91Lz2aYavh9.f9q0e4bRadue", "USER"));
+		}
+		
+		//사용자명 : admin, 비밀번호 : admin
+		if (urepository.findByUsername("admin").isEmpty()) {
+			urepository.save(new AppUser("admin",
+					"$2a$10$8cjz47bjbR4Mn8GMg9IZx.vyjhLXR/SKKMSZ9.mP9vpMu0ssKi8GW", "ADMIN"));
 		}
 	}
 }
