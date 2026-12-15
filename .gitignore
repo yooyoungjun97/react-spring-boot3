@@ -35,3 +35,7 @@ out/
 
 ### VS Code ###
 .vscode/
+
+### OMC / macOS ###
+.omc/
+.DS_Store
